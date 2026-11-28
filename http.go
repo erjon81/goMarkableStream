@@ -80,7 +80,9 @@ func setMuxer(eventPublisher *pubsub.PubSub, tm *TailscaleManager, restartCh cha
 	mux.HandleFunc("/funnel", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 
-		if tm == nil {
+		// Without authentication, Funnel would put the screen on the
+		// public internet for anyone: never offer it then.
+		if tm == nil || authDisabled {
 			if err := json.NewEncoder(w).Encode(map[string]interface{}{
 				"available": false,
 				"enabled":   false,

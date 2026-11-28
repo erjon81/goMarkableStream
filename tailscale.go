@@ -74,7 +74,10 @@ func (tm *TailscaleManager) Start(ctx context.Context) (net.Listener, error) {
 	}
 
 	// Configure logging
-	if !tm.config.TailscaleVerbose {
+	if tm.config.TailscaleVerbose {
+		// tsnet's backend logs go nowhere local unless Logf is set.
+		tm.server.Logf = log.Printf
+	} else {
 		tm.server.Logf = func(string, ...any) {}
 	}
 

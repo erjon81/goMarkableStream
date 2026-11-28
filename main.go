@@ -83,6 +83,8 @@ var (
 	jwtMgr *jwtutil.Manager
 	// Temporary credentials for Funnel access
 	funnelCreds *FunnelCredentials
+	// authDisabled is set by -unsafe: no login, so Funnel is never offered.
+	authDisabled bool
 
 	//go:embed client/*
 	assetsFS embed.FS
@@ -146,6 +148,10 @@ func main() {
 
 	if err := validateConfiguration(&c); err != nil {
 		panic(err)
+	}
+	authDisabled = *unsafe
+	if authDisabled && c.TailscaleFunnel {
+		log.Fatal("RK_TAILSCALE_FUNNEL=true with -unsafe would publish the screen to the internet without a login; refusing")
 	}
 
 	dbg.Enabled = c.Debug
