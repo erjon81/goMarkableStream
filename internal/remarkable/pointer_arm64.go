@@ -22,6 +22,10 @@ import (
 // Both devices now use BGRA format, but the underlying hardware architecture
 // necessitates different pointer detection methods.
 func getFramePointer(pid string) (int64, error) {
+	if Model == RemarkablePaperPure {
+		return paperPureFramePointer(pid)
+	}
+
 	// Find the memory range for the framebuffer
 	startAddress, err := getMemoryRange(pid)
 	if err != nil {
@@ -119,6 +123,13 @@ func calculateFramePointer(pid string, startAddress int64) (int64, error) {
 
 		// Extract the length from the header (4 bytes at the beginning of the header)
 		length = int(int64(header[0]) | int64(header[1])<<8 | int64(header[2])<<16 | int64(header[3])<<24)
+
+		// A length of 2 or less would not move the offset forward, and the
+		// loop would spin forever (seen on a Paper Pure, whose memory layout
+		// differs from the Paper Pro's).
+		if length <= 2 {
+			return 0, fmt.Errorf("no %d-byte frame buffer found after /dev/dri/card0 (header at offset %d reads %d)", ScreenSizeBytes, offset, length)
+		}
 	}
 
 	// Return the calculated frame pointer address

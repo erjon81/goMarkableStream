@@ -24,17 +24,16 @@ type FramebufferConfig struct {
 
 // Config holds the runtime framebuffer configuration.
 // It is initialized at startup based on device model and firmware version.
-var Config FramebufferConfig
-
-func init() {
-	// Default to compile-time constants for backward compatibility
-	Config = FramebufferConfig{
-		Width:          ScreenWidth,
-		Height:         ScreenHeight,
-		BytesPerPixel:  ScreenSizeBytes / (ScreenWidth * ScreenHeight),
-		SizeBytes:      ScreenSizeBytes,
-		PointerOffset:  0,
-		UseBGRA:        Model == RemarkablePaperPro,
-		TextureFlipped: Model == RemarkablePaperPro,
-	}
+//
+// The default comes from the compile-time constants. Device and firmware
+// detection may replace it in an init function: package variables are always
+// set before any init function runs, whatever the file order.
+var Config = FramebufferConfig{
+	Width:          ScreenWidth,
+	Height:         ScreenHeight,
+	BytesPerPixel:  ScreenSizeBytes / (ScreenWidth * ScreenHeight),
+	SizeBytes:      ScreenSizeBytes,
+	PointerOffset:  0,
+	UseBGRA:        Model == RemarkablePaperPro,
+	TextureFlipped: Model == RemarkablePaperPro,
 }

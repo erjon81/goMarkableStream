@@ -67,8 +67,8 @@ async function initiateEventsListener() {
 		if (message.Type === 3) {
 			// Device-specific coordinate transformations
 			// RM2 (landscape native): Code 0=Y-axis, Code 1=X-axis
-			// RMPP (portrait native): Code 0=X-axis, Code 1=Y-axis
-			if (deviceModel === "RemarkablePaperPro") {
+			// RMPP and Paper Pure (portrait native): Code 0=X-axis, Code 1=Y-axis
+			if (deviceModel === "RemarkablePaperPro" || deviceModel === "RemarkablePaperPure") {
 				// RMPP transformations
 				if (portrait) {
 					// this is landscape
